@@ -233,7 +233,7 @@ export default function CricketScores() {
       {/* Quick-Match Live Ticker Bar */}
       {matches.length > 0 && (
         <div className="bg-card/90 border-b border-border/80 backdrop-blur-md">
-          <div className="container mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] no-scrollbar">
+          <div className="container mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] no-scrollbar">
             <span className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-extrabold tracking-wider shrink-0">
               MATCHES
             </span>

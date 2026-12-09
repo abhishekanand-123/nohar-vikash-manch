@@ -238,7 +238,7 @@ export default function CricketMatchDetails() {
       {/* Top Quick-Match Switcher Strip */}
       {otherMatches.length > 0 && (
         <div className="bg-card/90 border-b border-border/80 backdrop-blur-md sticky top-16 z-30">
-          <div className="container mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] no-scrollbar">
+          <div className="container mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] no-scrollbar">
             <Link
               to="/cricket"
               className="px-3 py-1 rounded-full bg-secondary text-xs font-bold text-foreground hover:bg-primary hover:text-primary-foreground transition-colors shrink-0"
@@ -420,7 +420,7 @@ export default function CricketMatchDetails() {
                 </div>
 
                 {/* Tab Bar */}
-                <div className="px-4 sm:px-6 border-t border-border bg-secondary/25 flex items-center gap-1 w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] no-scrollbar">
+                <div className="px-4 sm:px-6 border-t border-border bg-secondary/25 flex items-center gap-1 w-full max-w-full overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] no-scrollbar">
                   {tabs.map((tab) => {
                     const active = activeTab === tab.id;
                     return (
@@ -469,7 +469,7 @@ export default function CricketMatchDetails() {
                       {/* Left: Live Batters & Bowlers Tables */}
                       <div className="md:col-span-7 min-w-0 w-full space-y-4">
                         {match.battingRows && match.battingRows.length > 0 ? (
-                          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                          <div className="w-full max-w-full overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] rounded-xl border border-border">
                             <table className="min-w-[440px] w-full text-xs sm:text-sm text-left">
                               <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                 <tr>
@@ -510,7 +510,7 @@ export default function CricketMatchDetails() {
                         )}
 
                         {match.bowlingRows && match.bowlingRows.length > 0 && (
-                          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                          <div className="w-full max-w-full overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] rounded-xl border border-border">
                             <table className="min-w-[420px] w-full text-xs sm:text-sm text-left">
                               <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                 <tr>
@@ -660,7 +660,7 @@ export default function CricketMatchDetails() {
 
                         <div className="p-4 sm:p-5 space-y-4">
                           {/* Batting Table */}
-                          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                          <div className="w-full max-w-full overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] rounded-xl border border-border">
                             <table className="min-w-[540px] w-full text-xs sm:text-sm text-left">
                               <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                 <tr>
@@ -718,7 +718,7 @@ export default function CricketMatchDetails() {
 
                           {/* Bowling Table */}
                           {inn.bowlers.length > 0 && (
-                            <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                            <div className="w-full max-w-full overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch] rounded-xl border border-border">
                               <table className="min-w-[460px] w-full text-xs sm:text-sm text-left">
                                 <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                   <tr>
@@ -761,7 +761,7 @@ export default function CricketMatchDetails() {
                   ) : (
                     <section className="rounded-2xl bg-card border border-border shadow-card p-6 space-y-4">
                       <h2 className="font-display font-bold text-lg text-foreground">Innings Summary</h2>
-                      <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch]">
+                      <div className="w-full max-w-full overflow-x-auto touch-auto [-webkit-overflow-scrolling:touch]">
                         <table className="min-w-[360px] w-full text-sm text-left">
                           <thead>
                             <tr className="border-b border-border text-xs uppercase text-muted-foreground">
