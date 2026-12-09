@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
@@ -52,14 +53,38 @@ const CONTACT_INFO = {
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Nohar+Gwalpara+Madhepura+Bihar",
 };
 
+const CATEGORY_HINT_INDEX: Record<string, number> = {
+  road: 1,
+  electricity: 2,
+  festivals: 3,
+  sports: 4,
+  donation: 5,
+  other: 6,
+};
+
 export default function Contact() {
+  const [searchParams] = useSearchParams();
+  const initialHint = searchParams.get("category") ?? "";
+  const initialCategory =
+    CATEGORIES[CATEGORY_HINT_INDEX[initialHint] ?? 0] ?? CATEGORIES[0];
+
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
     phone: "",
-    category: CATEGORIES[0],
+    category: initialCategory,
     message: "",
   });
+
+  useEffect(() => {
+    const hint = searchParams.get("category");
+    if (hint && hint in CATEGORY_HINT_INDEX) {
+      setFormData((prev) => ({
+        ...prev,
+        category: CATEGORIES[CATEGORY_HINT_INDEX[hint]],
+      }));
+    }
+  }, [searchParams]);
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);

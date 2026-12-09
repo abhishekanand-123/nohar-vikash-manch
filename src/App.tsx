@@ -41,6 +41,7 @@ import ManageSocialLinks from "./pages/admin/ManageSocialLinks";
 import Videos from "./pages/Videos";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import VoiceAssistant from "@/components/voice/VoiceAssistant";
 
 const queryClient = new QueryClient();
 
@@ -98,6 +99,7 @@ const App = () => (
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <VoiceAssistant />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

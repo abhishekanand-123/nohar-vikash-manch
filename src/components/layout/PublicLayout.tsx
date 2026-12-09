@@ -12,8 +12,20 @@ export default function PublicLayout() {
   const location = useLocation();
 
   useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.replace(/^#/, "");
+      const timer = window.setTimeout(() => {
+        const el =
+          document.getElementById(targetId) ||
+          document.querySelector(`[data-analytics-section="${targetId}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 180);
+      return () => window.clearTimeout(timer);
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   return (
     <AnalyticsConsentProvider>

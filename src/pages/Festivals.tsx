@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import PageBanner from "@/components/layout/PageBanner";
 import { Sparkles, Calendar, Filter, Search, ChevronLeft, ChevronRight } from "lucide-react";
@@ -36,9 +36,10 @@ function getPostYear(post: Blog): string {
 const ITEMS_PER_PAGE = 6;
 
 export default function Festivals() {
+  const [searchParams] = useSearchParams();
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeYear, setActiveYear] = useState("All");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "");
   const [currentPage, setCurrentPage] = useState(1);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -56,6 +57,13 @@ export default function Festivals() {
     }
     load();
   }, []);
+
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q !== null) {
+      setSearchQuery(q);
+    }
+  }, [searchParams]);
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -345,7 +353,7 @@ export default function Festivals() {
             )}
 
             {/* Village Events Section */}
-            <div className="mt-16 pt-12 border-t border-border">
+            <div id="village-events" className="mt-16 pt-12 border-t border-border scroll-mt-20">
               <h3 className="font-display text-xl font-bold text-foreground mb-6">Village Events</h3>
               {events.length === 0 ? (
                 <p className="text-muted-foreground">No events added yet.</p>
