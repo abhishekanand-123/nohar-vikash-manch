@@ -145,6 +145,60 @@ export default function CricketScores() {
 
   const topStories = newsWithThumbs.length > 0 ? newsWithThumbs : (feed?.news ?? []).slice(0, 6);
 
+  const seoDescription = useMemo(() => {
+    const featured = matches
+      .filter((m) => m.state === "live" || m.state === "completed")
+      .slice(0, 2)
+      .map((m) => {
+        const s0 = m.teams[0].score?.raw ? ` ${m.teams[0].score.raw}` : "";
+        const s1 = m.teams[1].score?.raw ? ` vs ${m.teams[1].shortName} ${m.teams[1].score.raw}` : ` vs ${m.teams[1].shortName}`;
+        return `${m.teams[0].shortName}${s0}${s1}`;
+      })
+      .join(" | ");
+
+    if (featured) {
+      return `${featured} — Live Cricket Score, ball-by-ball commentary, full scorecard, schedule & Nohar village cricket updates on Nohar Vikash Manch.`;
+    }
+    return "Get today's Live Cricket Score, ball-by-ball commentary, full scorecard, upcoming international & T20 league schedule, and Nohar village cricket updates.";
+  }, [matches]);
+
+  const seoSchema = useMemo(() => {
+    const topEvents = matches.slice(0, 10).map((m, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "SportsEvent",
+        name: `${m.title}${m.matchNumber ? `, ${m.matchNumber}` : ""}`,
+        sport: "Cricket",
+        url: `https://noharvikashmanch.in/cricket/${encodeURIComponent(m.id)}`,
+        startDate: m.dateISO || undefined,
+        location: m.venue
+          ? {
+              "@type": "Place",
+              name: m.venue,
+              ...(m.city ? { address: { "@type": "PostalAddress", addressLocality: m.city } } : {}),
+            }
+          : undefined,
+        competitor: m.teams.map((t) => ({
+          "@type": "SportsTeam",
+          name: t.name,
+        })),
+      },
+    }));
+
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Live Cricket Score, Full Scorecard & Schedule — Nohar Vikash Manch",
+      description: seoDescription,
+      url: "https://noharvikashmanch.in/cricket",
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: topEvents,
+      },
+    };
+  }, [matches, seoDescription]);
+
   const handleApplyParsedHtml = (parsedMatches: CricketMatch[]) => {
     saveHtmlParsedMatches(parsedMatches);
     setHasParsedHtml(true);
@@ -162,9 +216,11 @@ export default function CricketScores() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-secondary/15 to-background">
       <SEO
-        title="क्रिकेट लाइव स्कोर, शेड्यूल एवं समाचार (Live Cricket Portal)"
-        description="अंतरराष्ट्रीय, टी20 लीग, घरेलू और ग्राम नोहर के क्रिकेट मैचों का लाइव स्कोर, आगामी कार्यक्रम, समाचार व फुल स्कोरकार्ड।"
-        keywords="live cricket score, cricket schedule, Nohar cricket, Test ODI T20I scorecard"
+        title="Live Cricket Score, Full Scorecard, Commentary & Schedule (लाइव क्रिकेट स्कोर)"
+        description={seoDescription}
+        keywords="live cricket score, today match live score, cricket scorecard, ball by ball commentary, cricket schedule, test odi t20i live score, ipl live score, आज का क्रिकेट लाइव स्कोर, क्रिकेट मैच स्कोरकार्ड, nohar cricket, nohar vikash manch"
+        canonical="https://noharvikashmanch.in/cricket"
+        schema={seoSchema}
       />
 
       <PageBanner
@@ -177,7 +233,7 @@ export default function CricketScores() {
       {/* Quick-Match Live Ticker Bar */}
       {matches.length > 0 && (
         <div className="bg-card/90 border-b border-border/80 backdrop-blur-md">
-          <div className="container mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="container mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] no-scrollbar">
             <span className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-extrabold tracking-wider shrink-0">
               MATCHES
             </span>
@@ -464,7 +520,7 @@ export default function CricketScores() {
         {/* 3-Column Cricket Portal Hub: Latest News & Schedule | Top Stories | Village Videos & Gallery */}
         <div className="grid lg:grid-cols-12 gap-6 pt-4 items-start">
           {/* LEFT COLUMN (3 cols): Latest News + Schedule */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 min-w-0 w-full space-y-6">
             <section className="rounded-2xl bg-card border border-border shadow-card p-5 space-y-3">
               <h2 className="font-display font-extrabold text-sm uppercase tracking-wider text-primary border-b border-border pb-2.5 flex items-center gap-2">
                 <Newspaper className="w-4 h-4" />
@@ -522,7 +578,7 @@ export default function CricketScores() {
           </div>
 
           {/* CENTER COLUMN (6 cols): Top Cricket Stories with Thumbnails */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-6 min-w-0 w-full space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-extrabold text-lg text-foreground">Top Cricket Stories</h2>
               <span className="text-xs text-muted-foreground">Live BBC Sport RSS</span>
@@ -577,7 +633,7 @@ export default function CricketScores() {
           </div>
 
           {/* RIGHT COLUMN (3 cols): Village Videos & Gallery Highlights */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 min-w-0 w-full space-y-6">
             <section className="rounded-2xl bg-card border border-border shadow-card p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-border pb-2.5">
                 <h2 className="font-display font-extrabold text-sm uppercase tracking-wider text-primary flex items-center gap-2">

@@ -155,21 +155,90 @@ export default function CricketMatchDetails() {
     { id: "news", label: "News", icon: Newspaper },
   ];
 
+  const seoMeta = useMemo(() => {
+    if (!match) {
+      return {
+        title: "Live Cricket Match Score, Full Scorecard & Commentary",
+        description:
+          "Follow real-time cricket match scores, batting & bowling scorecard, fall of wickets, partnerships, squads, and ball-by-ball commentary on Nohar Vikash Manch.",
+        keywords:
+          "live cricket score, cricket scorecard, ball by ball commentary, cricket match details, live match today, nohar cricket",
+        schema: undefined as Record<string, unknown> | undefined,
+      };
+    }
+
+    const t0 = match.teams[0];
+    const t1 = match.teams[1];
+    const score0 = t0.score?.raw ? ` ${t0.score.raw}` : "";
+    const score1 = t1.score?.raw ? ` ${t1.score.raw}` : "";
+    const matchLabel = `${match.title.trim()}${match.matchNumber ? `, ${match.matchNumber.trim()}` : ""}`;
+    const scoreSnippet = `${t0.shortName}${score0} vs ${t1.shortName}${score1}`;
+    const venuePart = match.venue ? ` at ${match.venue}${match.city ? `, ${match.city}` : ""}` : "";
+    const statusPart = match.statusText ? ` (${match.statusText})` : "";
+
+    const title = `${matchLabel} Live Cricket Score, Scorecard & Commentary`;
+    const description = `${matchLabel} (${match.seriesName})${venuePart}: ${scoreSnippet}${statusPart}. Check live score, batters & bowlers stats, full scorecard, playing XI and commentary.`;
+    const keywords = [
+      `${t0.name} vs ${t1.name} live score`,
+      `${t0.shortName} vs ${t1.shortName} scorecard`,
+      `${match.seriesName} live score`,
+      `${match.format} live cricket score`,
+      "live cricket score",
+      "full scorecard",
+      "ball by ball commentary",
+      "playing xi",
+      match.venue || "",
+      "लाइव क्रिकेट स्कोर",
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    const schema: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "SportsEvent",
+      name: `${matchLabel} — ${match.seriesName}`,
+      description,
+      sport: "Cricket",
+      url: id ? `https://noharvikashmanch.in/cricket/${encodeURIComponent(id)}` : "https://noharvikashmanch.in/cricket",
+      startDate: match.dateISO || undefined,
+      eventStatus: "https://schema.org/EventScheduled",
+      location: match.venue
+        ? {
+            "@type": "Place",
+            name: match.venue,
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: match.city || match.venue,
+            },
+          }
+        : undefined,
+      competitor: match.teams.map((t) => ({
+        "@type": "SportsTeam",
+        name: t.name,
+      })),
+      organizer: {
+        "@type": "Organization",
+        name: match.seriesName,
+      },
+    };
+
+    return { title, description, keywords, schema };
+  }, [match, id]);
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-secondary/15 to-background pb-14">
       <SEO
-        title={match ? `${match.title} — Live Score & Scorecard` : "Cricket Match Details"}
-        description={
-          match
-            ? `${match.seriesName}: ${match.title} live score, batters, bowlers, commentary, and full scorecard.`
-            : "Live cricket match details and scorecard"
-        }
+        title={seoMeta.title}
+        description={seoMeta.description}
+        keywords={seoMeta.keywords}
+        canonical={id ? `https://noharvikashmanch.in/cricket/${encodeURIComponent(id)}` : undefined}
+        schema={seoMeta.schema}
       />
 
       {/* Top Quick-Match Switcher Strip */}
       {otherMatches.length > 0 && (
         <div className="bg-card/90 border-b border-border/80 backdrop-blur-md sticky top-16 z-30">
-          <div className="container mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="container mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] no-scrollbar">
             <Link
               to="/cricket"
               className="px-3 py-1 rounded-full bg-secondary text-xs font-bold text-foreground hover:bg-primary hover:text-primary-foreground transition-colors shrink-0"
@@ -254,15 +323,15 @@ export default function CricketMatchDetails() {
         ) : (
           <div className="grid lg:grid-cols-12 gap-6 items-start">
             {/* Main 8-Column Match Center */}
-            <div className="lg:col-span-8 space-y-5">
+            <div className="lg:col-span-8 min-w-0 w-full space-y-5">
               {/* Match Title, Meta & Score Header Card */}
               <section className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
-                <div className="p-5 sm:p-6 space-y-4">
+                <div className="p-4 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <h1 className="font-display font-extrabold text-xl sm:text-2xl text-foreground leading-snug">
-                        {match.title}
-                        {match.matchNumber ? `, ${match.matchNumber}` : ""} — {match.seriesName}
+                    <div className="space-y-1.5 min-w-0 max-w-full">
+                      <h1 className="font-display font-extrabold text-xl sm:text-2xl text-foreground leading-snug break-words">
+                        {match.title.trim()}
+                        {match.matchNumber ? `, ${match.matchNumber.trim()}` : ""} — {match.seriesName}
                       </h1>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span>
@@ -306,13 +375,13 @@ export default function CricketMatchDetails() {
                   </div>
 
                   {/* Teams Score Row */}
-                  <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                  <div className="grid sm:grid-cols-2 gap-3 pt-1 min-w-0">
                     {match.teams.map((team, idx) => {
                       const crr = calculateRunRate(team.score?.runs, team.score?.overs);
                       return (
                         <div
                           key={`team-hdr-${idx}`}
-                          className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
+                          className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 min-w-0 ${
                             team.score?.isBatting
                               ? "bg-primary/5 border-primary/35"
                               : "bg-secondary/35 border-border/70"
@@ -351,7 +420,7 @@ export default function CricketMatchDetails() {
                 </div>
 
                 {/* Tab Bar */}
-                <div className="px-4 sm:px-6 border-t border-border bg-secondary/25 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <div className="px-4 sm:px-6 border-t border-border bg-secondary/25 flex items-center gap-1 w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] no-scrollbar">
                   {tabs.map((tab) => {
                     const active = activeTab === tab.id;
                     return (
@@ -377,9 +446,9 @@ export default function CricketMatchDetails() {
               {activeTab === "live" && (
                 <div className="space-y-5">
                   {/* Current Score + Status Summary Card */}
-                  <section className="rounded-2xl bg-card border border-border shadow-card p-5 space-y-4">
+                  <section className="rounded-2xl bg-card border border-border shadow-card p-4 sm:p-5 space-y-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="flex flex-wrap items-baseline gap-3">
+                      <div className="flex flex-wrap items-baseline gap-3 min-w-0">
                         <span className="font-display text-2xl font-extrabold text-foreground tabular-nums">
                           {activeBattingTeam?.shortName}{" "}
                           {activeBattingTeam?.score?.runs !== null && activeBattingTeam?.score?.runs !== undefined
@@ -392,16 +461,16 @@ export default function CricketMatchDetails() {
                           <span className="text-xs font-bold text-muted-foreground">CRR: {activeCrr}</span>
                         )}
                       </div>
-                      <span className="text-xs sm:text-sm font-semibold text-destructive">{match.statusText}</span>
+                      <span className="text-xs sm:text-sm font-semibold text-destructive break-words">{match.statusText}</span>
                     </div>
 
                     {/* Batters & Bowlers + Key Stats Grid */}
-                    <div className="grid md:grid-cols-12 gap-4">
+                    <div className="grid md:grid-cols-12 gap-4 min-w-0">
                       {/* Left: Live Batters & Bowlers Tables */}
-                      <div className="md:col-span-7 space-y-4">
+                      <div className="md:col-span-7 min-w-0 w-full space-y-4">
                         {match.battingRows && match.battingRows.length > 0 ? (
-                          <div className="overflow-x-auto rounded-xl border border-border">
-                            <table className="w-full text-xs sm:text-sm text-left">
+                          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                            <table className="min-w-[440px] w-full text-xs sm:text-sm text-left">
                               <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                 <tr>
                                   <th className="py-2 px-3">Batter</th>
@@ -441,8 +510,8 @@ export default function CricketMatchDetails() {
                         )}
 
                         {match.bowlingRows && match.bowlingRows.length > 0 && (
-                          <div className="overflow-x-auto rounded-xl border border-border">
-                            <table className="w-full text-xs sm:text-sm text-left">
+                          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                            <table className="min-w-[420px] w-full text-xs sm:text-sm text-left">
                               <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                 <tr>
                                   <th className="py-2 px-3">Bowler</th>
@@ -473,7 +542,7 @@ export default function CricketMatchDetails() {
                       </div>
 
                       {/* Right: Key Stats Card */}
-                      <div className="md:col-span-5 rounded-xl border border-border bg-secondary/25 p-4 space-y-2.5 text-xs">
+                      <div className="md:col-span-5 min-w-0 w-full rounded-xl border border-border bg-secondary/25 p-4 space-y-2.5 text-xs break-words">
                         <h3 className="font-display font-bold text-sm text-foreground border-b border-border pb-2">
                           Key Stats
                         </h3>
@@ -591,8 +660,8 @@ export default function CricketMatchDetails() {
 
                         <div className="p-4 sm:p-5 space-y-4">
                           {/* Batting Table */}
-                          <div className="overflow-x-auto rounded-xl border border-border">
-                            <table className="w-full text-xs sm:text-sm text-left">
+                          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                            <table className="min-w-[540px] w-full text-xs sm:text-sm text-left">
                               <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                 <tr>
                                   <th className="py-2 px-3">Batter</th>
@@ -649,8 +718,8 @@ export default function CricketMatchDetails() {
 
                           {/* Bowling Table */}
                           {inn.bowlers.length > 0 && (
-                            <div className="overflow-x-auto rounded-xl border border-border">
-                              <table className="w-full text-xs sm:text-sm text-left">
+                            <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch] rounded-xl border border-border">
+                              <table className="min-w-[460px] w-full text-xs sm:text-sm text-left">
                                 <thead className="bg-secondary/60 text-[11px] uppercase text-muted-foreground">
                                   <tr>
                                     <th className="py-2 px-3">Bowler</th>
@@ -692,8 +761,8 @@ export default function CricketMatchDetails() {
                   ) : (
                     <section className="rounded-2xl bg-card border border-border shadow-card p-6 space-y-4">
                       <h2 className="font-display font-bold text-lg text-foreground">Innings Summary</h2>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left">
+                      <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [webkit-overflow-scrolling:touch]">
+                        <table className="min-w-[360px] w-full text-sm text-left">
                           <thead>
                             <tr className="border-b border-border text-xs uppercase text-muted-foreground">
                               <th className="py-2 pr-3">Team</th>
@@ -886,7 +955,7 @@ export default function CricketMatchDetails() {
             </div>
 
             {/* Right Sidebar (4 columns) */}
-            <aside className="lg:col-span-4 space-y-5">
+            <aside className="lg:col-span-4 min-w-0 w-full space-y-5">
               {(detail?.homeTeamProfile || detail?.awayTeamProfile) && (
                 <div className="rounded-2xl bg-card border border-border shadow-card p-5 space-y-4">
                   <h2 className="font-display font-bold text-base text-foreground flex items-center gap-2 border-b border-border pb-2.5">
