@@ -22,10 +22,11 @@ export const handler = async (event) => {
 
   try {
     const rawPath = event.path || "";
-    const matchId = rawPath
+    const pathMatchId = rawPath
       .replace(/^\/\.netlify\/functions\/cricket\/?/, "")
       .replace(/^\/api\/cricket\/?/, "")
       .trim();
+    const matchId = pathMatchId || (event.queryStringParameters?.id ?? "").trim();
 
     if (matchId) {
       const detail = await getCricketMatchDetail(matchId);

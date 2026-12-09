@@ -128,6 +128,94 @@ function mapVillageSportToCricketMatch(row: {
   };
 }
 
+function mapSportsDbEventToMatch(ev: any): CricketMatch {
+  const homeName = String(ev.strHomeTeam || "Team A").replace(/\s+Cricket$/i, "").trim();
+  const awayName = String(ev.strAwayTeam || "Team B").replace(/\s+Cricket$/i, "").trim();
+  const statusUpper = String(ev.strStatus || "").toUpperCase();
+  const hasScore = ev.intHomeScore !== null && ev.intHomeScore !== undefined && String(ev.intHomeScore) !== "";
+  const state: CricketMatchState =
+    statusUpper === "FT" || /\bwon by\b/i.test(ev.strResult || "")
+      ? "completed"
+      : hasScore
+      ? "completed"
+      : "upcoming";
+  const leagueText = String(ev.strLeague || "").toLowerCase();
+  const format: CricketMatchFormat = leagueText.includes("test")
+    ? "TEST"
+    : leagueText.includes("twenty20")
+    ? "T20I"
+    : leagueText.includes("t20")
+    ? "T20"
+    : leagueText.includes("one day")
+    ? "ODI"
+    : "CRICKET";
+
+  return {
+    id: `tsdb-${ev.idEvent}`,
+    source: "thesportsdb",
+    matchNumber: ev.intRound ? `Match ${ev.intRound}` : undefined,
+    seriesName: ev.strLeague || "International Cricket",
+    title: `${homeName} vs ${awayName}`,
+    format,
+    state,
+    statusText:
+      state === "completed"
+        ? String(ev.strResult || "Completed").split(/\.\s+/)[0]
+        : `${ev.dateEvent || ""} ${ev.strTime ? ev.strTime.slice(0, 5) + " UTC" : ""}`.trim() || "Upcoming",
+    dateISO: ev.dateEvent || null,
+    timeUTC: ev.strTime ? ev.strTime.slice(0, 5) : null,
+    venue: ev.strVenue || null,
+    city: ev.strCity || null,
+    country: ev.strCountry || null,
+    teams: [
+      {
+        id: ev.idHomeTeam || null,
+        name: homeName,
+        shortName: deriveShortName(homeName),
+        flagUrl: resolveFlagUrl(homeName, ev.strHomeTeamBadge),
+        score:
+          ev.intHomeScore != null && ev.intHomeScore !== ""
+            ? { runs: Number(ev.intHomeScore), wickets: null, overs: null, raw: String(ev.intHomeScore) }
+            : null,
+      },
+      {
+        id: ev.idAwayTeam || null,
+        name: awayName,
+        shortName: deriveShortName(awayName),
+        flagUrl: resolveFlagUrl(awayName, ev.strAwayTeamBadge),
+        score:
+          ev.intAwayScore != null && ev.intAwayScore !== ""
+            ? { runs: Number(ev.intAwayScore), wickets: null, overs: null, raw: String(ev.intAwayScore) }
+            : null,
+      },
+    ],
+    resultSummary: ev.strResult || null,
+    externalUrl: `https://www.thesportsdb.com/event/${ev.idEvent}`,
+  };
+}
+
+async function fetchJsonEndpoint<T>(urls: string[], signal?: AbortSignal): Promise<T> {
+  let lastError: Error | null = null;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { signal });
+      const contentType = res.headers.get("content-type") || "";
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(text || `HTTP ${res.status}`);
+      }
+      if (!contentType.includes("application/json")) {
+        throw new Error("Endpoint returned HTML instead of JSON");
+      }
+      return (await res.json()) as T;
+    } catch (err: any) {
+      if (err?.name === "AbortError") throw err;
+      lastError = err instanceof Error ? err : new Error(String(err));
+    }
+  }
+  throw lastError ?? new Error("Cricket API unreachable");
+}
+
 async function fetchTheSportsDbBrowserFallback(signal?: AbortSignal): Promise<CricketMatch[]> {
   const base = new Date();
   const dates = [-1, 0, 1].map((offset) => {
@@ -155,82 +243,17 @@ async function fetchTheSportsDbBrowserFallback(signal?: AbortSignal): Promise<Cr
     }
   }
 
-  return Array.from(byId.values()).map((ev) => {
-    const homeName = String(ev.strHomeTeam || "Team A").replace(/\s+Cricket$/i, "").trim();
-    const awayName = String(ev.strAwayTeam || "Team B").replace(/\s+Cricket$/i, "").trim();
-    const statusUpper = String(ev.strStatus || "").toUpperCase();
-    const hasScore = ev.intHomeScore !== null && ev.intHomeScore !== undefined && String(ev.intHomeScore) !== "";
-    const state: CricketMatchState =
-      statusUpper === "FT" || /\bwon by\b/i.test(ev.strResult || "")
-        ? "completed"
-        : hasScore
-        ? "completed"
-        : "upcoming";
-    const leagueText = String(ev.strLeague || "").toLowerCase();
-    const format: CricketMatchFormat = leagueText.includes("test")
-      ? "TEST"
-      : leagueText.includes("twenty20")
-      ? "T20I"
-      : leagueText.includes("t20")
-      ? "T20"
-      : leagueText.includes("one day")
-      ? "ODI"
-      : "CRICKET";
-
-    return {
-      id: `tsdb-${ev.idEvent}`,
-      source: "thesportsdb",
-      matchNumber: ev.intRound ? `Match ${ev.intRound}` : undefined,
-      seriesName: ev.strLeague || "International Cricket",
-      title: `${homeName} vs ${awayName}`,
-      format,
-      state,
-      statusText:
-        state === "completed"
-          ? String(ev.strResult || "Completed").split(/\.\s+/)[0]
-          : `${ev.dateEvent || ""} ${ev.strTime ? ev.strTime.slice(0, 5) + " UTC" : ""}`.trim() || "Upcoming",
-      dateISO: ev.dateEvent || null,
-      timeUTC: ev.strTime ? ev.strTime.slice(0, 5) : null,
-      venue: ev.strVenue || null,
-      city: ev.strCity || null,
-      country: ev.strCountry || null,
-      teams: [
-        {
-          id: ev.idHomeTeam || null,
-          name: homeName,
-          shortName: deriveShortName(homeName),
-          flagUrl: resolveFlagUrl(homeName, ev.strHomeTeamBadge),
-          score: ev.intHomeScore != null && ev.intHomeScore !== "" ? { runs: Number(ev.intHomeScore), wickets: null, overs: null, raw: String(ev.intHomeScore) } : null,
-        },
-        {
-          id: ev.idAwayTeam || null,
-          name: awayName,
-          shortName: deriveShortName(awayName),
-          flagUrl: resolveFlagUrl(awayName, ev.strAwayTeamBadge),
-          score: ev.intAwayScore != null && ev.intAwayScore !== "" ? { runs: Number(ev.intAwayScore), wickets: null, overs: null, raw: String(ev.intAwayScore) } : null,
-        },
-      ],
-      resultSummary: ev.strResult || null,
-      externalUrl: `https://www.thesportsdb.com/event/${ev.idEvent}`,
-    };
-  });
+  return Array.from(byId.values()).map(mapSportsDbEventToMatch);
 }
 
 export async function fetchCricketDashboard(options: { forceRefresh?: boolean; signal?: AbortSignal } = {}): Promise<CricketFeedResponse> {
-  const url = options.forceRefresh ? "/api/cricket?refresh=1" : "/api/cricket";
+  const suffix = options.forceRefresh ? "?refresh=1" : "";
 
   const [apiRes, villageRes] = await Promise.allSettled([
-    fetch(url, { signal: options.signal }).then(async (res) => {
-      const contentType = res.headers.get("content-type") || "";
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(text || `HTTP ${res.status}`);
-      }
-      if (!contentType.includes("application/json")) {
-        throw new Error("API returned HTML instead of JSON");
-      }
-      return (await res.json()) as CricketFeedResponse;
-    }),
+    fetchJsonEndpoint<CricketFeedResponse>(
+      [`/api/cricket${suffix}`, `/.netlify/functions/cricket${suffix}`],
+      options.signal
+    ),
     supabase
       .from("sports")
       .select("id,title,description,sport_type,status,event_date,image")
@@ -342,12 +365,42 @@ export async function fetchCricketMatchDetail(
     };
   }
 
-  // 3. Fetch live match detail from /api/cricket/:id
-  const res = await fetch(`/api/cricket/${encodeURIComponent(matchId)}`, { signal });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} loading match details`);
+  // 3. Fetch live match detail from /api/cricket/:id (with Netlify function & CORS fallback)
+  const encodedId = encodeURIComponent(matchId);
+  try {
+    return await fetchJsonEndpoint<CricketMatchDetailResponse>(
+      [`/api/cricket/${encodedId}`, `/.netlify/functions/cricket?id=${encodedId}`],
+      signal
+    );
+  } catch (err: any) {
+    if (err?.name === "AbortError") throw err;
+
+    // Fallback for tsdb-* IDs directly via TheSportsDB CORS endpoint
+    if (matchId.startsWith("tsdb-")) {
+      const rawId = matchId.replace(/^tsdb-/, "");
+      const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${encodeURIComponent(rawId)}`, {
+        signal,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const ev = Array.isArray(data?.events) ? data.events[0] : null;
+        if (ev) {
+          return {
+            match: mapSportsDbEventToMatch(ev),
+            relatedNews: [],
+            fetchedAt: new Date().toISOString(),
+          };
+        }
+      }
+    }
+
+    return {
+      match: null,
+      relatedNews: [],
+      fetchedAt: new Date().toISOString(),
+      error: "Live match details endpoint is temporarily unavailable.",
+    };
   }
-  return (await res.json()) as CricketMatchDetailResponse;
 }
 
 export interface VillageCricketMedia {

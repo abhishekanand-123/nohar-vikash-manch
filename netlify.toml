@@ -22,11 +22,13 @@
   from = "/api/cricket/*"
   to = "/.netlify/functions/cricket/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/api/cricket"
   to = "/.netlify/functions/cricket"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/api/contact"
