@@ -13,6 +13,7 @@ const navLinks = [
   { to: "/festivals", label: "त्योहार" },
   { to: "/ramnavami", label: "रामनवमी" },
   { to: "/sports", label: "खेल क्लब" },
+  { to: "/cricket", label: "क्रिकेट स्कोर" },
   { to: "/gallery", label: "गैलरी" },
   { to: "/videos", label: "वीडियो" },
   { to: "/donation", label: "दान" },

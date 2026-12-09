@@ -89,6 +89,44 @@ function sitemapDevPlugin() {
   };
 }
 
+function cricketDevPlugin() {
+  const handler = async (req: any, res: any) => {
+    try {
+      const reqUrl = new URL(req.url || "/", "http://localhost");
+      const { getCricketFeed, getCricketMatchDetail } = await import("./server/cricketService.js");
+      const matchId = reqUrl.pathname.replace(/^\/+/, "");
+
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/json");
+
+      if (matchId) {
+        const detail = await getCricketMatchDetail(matchId);
+        res.end(JSON.stringify(detail));
+        return;
+      }
+
+      const forceRefresh = reqUrl.searchParams.get("refresh") === "1";
+      const feed = await getCricketFeed({ forceRefresh });
+      res.end(JSON.stringify(feed));
+    } catch (err: any) {
+      console.error("Vite Cricket API Error:", err);
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ error: err?.message || "Failed to fetch cricket data" }));
+    }
+  };
+
+  return {
+    name: "cricket-dev-plugin",
+    configureServer(server: any) {
+      server.middlewares.use("/api/cricket", handler);
+    },
+    configurePreviewServer(server: any) {
+      server.middlewares.use("/api/cricket", handler);
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -101,6 +139,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     contactEmailDevPlugin(),
     sitemapDevPlugin(),
+    cricketDevPlugin(),
     react(),
     mode === "development" && componentTagger(),
     VitePWA({

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { Trophy, Users, Dribbble } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Trophy, Users, Dribbble, Radio } from "lucide-react";
 import PageBanner from "@/components/layout/PageBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
@@ -190,6 +191,15 @@ export default function Sports() {
                   <span className="font-display font-semibold text-foreground text-sm">{sport}</span>
                 </div>
               ))}
+            </div>
+            <div className="mt-6">
+              <Link
+                to="/cricket"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-sm hover:bg-primary/90 transition-colors"
+              >
+                <Radio className="w-4 h-4 animate-pulse" />
+                <span>लाइव क्रिकेट स्कोर एवं शेड्यूल देखें →</span>
+              </Link>
             </div>
           </motion.div>
 

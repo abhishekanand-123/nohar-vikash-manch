@@ -65,6 +65,7 @@ export default function Footer() {
               <li><Link to="/lekha-jokha" className="hover:text-accent transition-colors">लेखा-जोखा एवं रिपोर्ट</Link></li>
               <li><Link to="/festivals" className="hover:text-accent transition-colors">त्योहार</Link></li>
               <li><Link to="/sports" className="hover:text-accent transition-colors">खेल क्लब</Link></li>
+              <li><Link to="/cricket" className="hover:text-accent transition-colors">क्रिकेट लाइव स्कोर</Link></li>
               <li><Link to="/gallery" className="hover:text-accent transition-colors">गैलरी</Link></li>
               <li><Link to="/videos" className="hover:text-accent transition-colors">वीडियो</Link></li>
               <li><Link to="/donation" className="hover:text-accent transition-colors">दान</Link></li>

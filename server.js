@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { sendContactEmail } from "./server/mailService.js";
+import { getCricketFeed, getCricketMatchDetail } from "./server/cricketService.js";
 import { handler as sitemapHandler } from "./netlify/functions/sitemap.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -56,6 +57,29 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       console.error("Sitemap generation error:", e);
     }
+  }
+
+  // Handle Cricket Live Score API
+  if (pathname === "/api/cricket" || pathname.startsWith("/api/cricket/")) {
+    try {
+      const matchId = pathname.replace(/^\/api\/cricket\/?/, "");
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/json");
+      if (matchId) {
+        const detail = await getCricketMatchDetail(matchId);
+        res.end(JSON.stringify(detail));
+      } else {
+        const forceRefresh = url.searchParams.get("refresh") === "1";
+        const feed = await getCricketFeed({ forceRefresh });
+        res.end(JSON.stringify(feed));
+      }
+    } catch (err) {
+      console.error("Server Cricket API Error:", err);
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ error: err?.message || "Failed to fetch cricket data" }));
+    }
+    return;
   }
 
   // Handle Contact API

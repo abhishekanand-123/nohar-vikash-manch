@@ -40,6 +40,8 @@ import ManageLekhaJokha from "./pages/admin/ManageLekhaJokha";
 import ManageSocialLinks from "./pages/admin/ManageSocialLinks";
 import Videos from "./pages/Videos";
 import Contact from "./pages/Contact";
+import CricketScores from "./pages/CricketScores";
+import CricketMatchDetails from "./pages/CricketMatchDetails";
 import NotFound from "./pages/NotFound";
 import VoiceAssistant from "@/components/voice/VoiceAssistant";
 
@@ -68,6 +70,9 @@ const App = () => (
               <Route path="/blog/:id" element={<FestivalDetails />} />
               <Route path="/ramnavami" element={<Ramnavami />} />
               <Route path="/sports" element={<Sports />} />
+              <Route path="/cricket" element={<CricketScores />} />
+              <Route path="/cricket-scores" element={<CricketScores />} />
+              <Route path="/cricket/:id" element={<CricketMatchDetails />} />
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/videos" element={<Videos />} />
               <Route path="/donation" element={<Donation />} />

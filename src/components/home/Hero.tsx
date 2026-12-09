@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Mail } from "lucide-react";
+import { ArrowRight, BookOpen, Mail, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import EventCountdown from "./EventCountdown";
 import heroImg from "@/assets/hero-mandir.jpg";
@@ -132,9 +132,15 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-4 w-full sm:w-auto">
-            <Link to="/about" className="hero-cta-primary">
+            <Link to="/cricket" className="hero-cta-primary hero-cta-cricket-blink">
               <span className="inline-flex items-center justify-center gap-2">
-                Explore Our Story <ArrowRight className="h-4 w-4 shrink-0" />
+                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-90" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 ring-2 ring-white/90" />
+                </span>
+                <Trophy className="h-4 w-4 shrink-0 text-amber-200" />
+                <span>Cricket Live Score</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </span>
             </Link>
 
