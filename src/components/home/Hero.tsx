@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Mail, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Mail, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import EventCountdown from "./EventCountdown";
 import heroImg from "@/assets/hero-mandir.jpg";
@@ -131,7 +131,7 @@ export default function Hero() {
             {heroSubtitle}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-4 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3.5 w-full sm:w-auto">
             <Link to="/cricket" className="hero-cta-primary hero-cta-cricket-blink">
               <span className="inline-flex items-center justify-center gap-2">
                 <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
@@ -179,6 +179,19 @@ export default function Hero() {
                 PDF
               </span>
             </a>
+
+            {/* Compact Highlighted Sarkari & Private Jobs CTA */}
+            <Link to="/jobs" className="hero-cta-jobs group">
+              <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2 shrink-0" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-85" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-amber-400" />
+              </span>
+              <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-200 shrink-0 group-hover:scale-110 transition-transform" />
+              <span className="relative z-[1]">Sarkari &amp; Private Jobs</span>
+              <span className="text-[8px] sm:text-[9px] uppercase font-extrabold tracking-wider px-1 sm:px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-100 border border-amber-300/50">
+                LIVE
+              </span>
+            </Link>
           </div>
 
           {/* Countdown Card (mobile/tablet) */}

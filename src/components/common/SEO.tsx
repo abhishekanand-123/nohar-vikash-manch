@@ -38,12 +38,12 @@ export default function SEO({
   const location = useLocation();
 
   useEffect(() => {
-    const defaultTitle = "Nohar Vikash Manch — ग्राम नौहर, ग्वालपाड़ा (मधेपुरा, बिहार) | Nohar, Gwalpara";
-    const fullTitle = title ? `${title} | Nohar Vikash Manch (नोहर, ग्वालपाड़ा)` : defaultTitle;
+    const defaultTitle = "Nohar Vikash Manch — Nohar, Gwalpara, Madhepura (Bihar) | Sarkari Jobs & Live Cricket";
+    const fullTitle = title ? `${title} | Nohar Vikash Manch` : defaultTitle;
     document.title = fullTitle;
 
     const defaultDesc =
-      "ग्राम नौहर, ग्वालपाड़ा, मधेपुरा, बिहार (Nohar, Gwalpara, Madhepura, Bihar) का आधिकारिक डिजिटल पोर्टल — Nohar Vikash Manch। नोहर विकास युवक संघ द्वारा संचालित ग्रामीण विकास, सांस्कृतिक पर्व-त्योहार, खेलकूद, ग्राम उद्योग व पारदर्शी जन सेवा।";
+      "Official digital portal of Nohar Vikash Manch (Village Nohar, Gwalpara, Madhepura, Bihar). Village news, cultural festivals, sports, Live Cricket Scoreboard, and Latest Sarkari Result, Govt Jobs & Admit Card updates.";
     const metaDesc = (description && description.trim()) || defaultDesc;
 
     // Determine normalized canonical URL
@@ -167,7 +167,7 @@ export default function SEO({
 
     // Keywords
     const defaultKeywords =
-      "nohar, gwalpara, nohar gwalpara, nohar vikash, nohar vikash manch, gram nohar, nohar madhepura, gwalpara madhepura, nohar bihar, nauhar, नौहर, ग्वालपाड़ा, ग्वालपारा, मधेपुरा, नोहर विकास मंच, नौहर विकास युवक संघ";
+      "nohar, gwalpara, nohar gwalpara, nohar vikash manch, gram nohar, madhepura bihar, live cricket score, sarkari result, sarkari jobs, latest govt jobs, admit card, answer key, syllabus, online form, नौहर, ग्वालपाड़ा, नोहर विकास मंच";
     updateMeta("keywords", keywords || defaultKeywords);
 
     // JSON-LD Structured Data Schema

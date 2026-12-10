@@ -42,6 +42,8 @@ import Videos from "./pages/Videos";
 import Contact from "./pages/Contact";
 import CricketScores from "./pages/CricketScores";
 import CricketMatchDetails from "./pages/CricketMatchDetails";
+import SarkariJobs from "./pages/SarkariJobs";
+import SarkariJobDetails from "./pages/SarkariJobDetails";
 import NotFound from "./pages/NotFound";
 import VoiceAssistant from "@/components/voice/VoiceAssistant";
 
@@ -73,6 +75,10 @@ const App = () => (
               <Route path="/cricket" element={<CricketScores />} />
               <Route path="/cricket-scores" element={<CricketScores />} />
               <Route path="/cricket/:id" element={<CricketMatchDetails />} />
+              <Route path="/jobs" element={<SarkariJobs />} />
+              <Route path="/sarkari-jobs" element={<SarkariJobs />} />
+              <Route path="/jobs/:id" element={<SarkariJobDetails />} />
+              <Route path="/sarkari-jobs/:id" element={<SarkariJobDetails />} />
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/videos" element={<Videos />} />
               <Route path="/donation" element={<Donation />} />

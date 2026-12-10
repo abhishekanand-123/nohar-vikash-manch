@@ -127,6 +127,46 @@ function cricketDevPlugin() {
   };
 }
 
+function jobsDevPlugin() {
+  const handler = async (req: any, res: any) => {
+    try {
+      const reqUrl = new URL(req.url || "/", "http://localhost");
+      const { getJobsFeed, getJobDetail } = await import("./server/jobsService.js");
+      const jobId = decodeURIComponent(reqUrl.pathname.replace(/^\/+/, ""));
+      const targetUrl = reqUrl.searchParams.get("url") || "";
+
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+
+      if (jobId) {
+        const detail = await getJobDetail(jobId, targetUrl);
+        res.end(JSON.stringify(detail));
+        return;
+      }
+
+      const forceRefresh = reqUrl.searchParams.get("refresh") === "1";
+      const feed = await getJobsFeed({ forceRefresh });
+      res.end(JSON.stringify(feed));
+    } catch (err: any) {
+      console.error("Vite Jobs API Error:", err);
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ error: err?.message || "Failed to fetch Sarkari Jobs data" }));
+    }
+  };
+
+  return {
+    name: "jobs-dev-plugin",
+    configureServer(server: any) {
+      server.middlewares.use("/api/jobs", handler);
+    },
+    configurePreviewServer(server: any) {
+      server.middlewares.use("/api/jobs", handler);
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -140,6 +180,7 @@ export default defineConfig(({ mode }) => ({
     contactEmailDevPlugin(),
     sitemapDevPlugin(),
     cricketDevPlugin(),
+    jobsDevPlugin(),
     react(),
     mode === "development" && componentTagger(),
     VitePWA({

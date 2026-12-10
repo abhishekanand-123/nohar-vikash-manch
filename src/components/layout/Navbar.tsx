@@ -14,6 +14,7 @@ const navLinks = [
   { to: "/ramnavami", label: "रामनवमी" },
   { to: "/sports", label: "खेल क्लब" },
   { to: "/cricket", label: "क्रिकेट स्कोर" },
+  { to: "/jobs", label: "सरकारी जॉब्स" },
   { to: "/gallery", label: "गैलरी" },
   { to: "/videos", label: "वीडियो" },
   { to: "/donation", label: "दान" },

@@ -48,6 +48,18 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://noharvikashmanch.in/jobs</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://noharvikashmanch.in/sarkari-jobs</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://noharvikashmanch.in/gram-udyog</loc>
     <lastmod>2026-11-03</lastmod>
     <changefreq>weekly</changefreq>

@@ -14,9 +14,9 @@ export default function Index() {
   return (
     <>
       <SEO
-        title="ग्राम नौहर, ग्वालपाड़ा (मधेपुरा, बिहार) — Nohar, Gwalpara"
-        description="ग्राम नौहर, ग्वालपाड़ा (मधेपुरा, बिहार) का आधिकारिक डिजिटल मंच — Nohar Vikash Manch। नोहर विकास युवक संघ द्वारा संचालित ग्रामीण विकास, त्योहार, खेल क्लब, ग्राम उद्योग व पारदर्शी सार्वजनिक लेखा।"
-        keywords="nohar, gwalpara, nohar gwalpara, nohar vikash, nohar vikash manch, gram nohar, nohar madhepura, gwalpara madhepura, nauhar, nohar bihar, नौहर, ग्वालपाड़ा, ग्वालपारा, मधेपुरा, बिहार, नोहर विकास मंच"
+        title="Village Nohar, Gwalpara (Madhepura, Bihar) — Official Digital Portal"
+        description="Official digital portal of Nohar Vikash Manch (Village Nohar, Gwalpara, Madhepura, Bihar). Discover rural development, festivals, public accounts, Live Cricket Scores, and Latest Sarkari Jobs & Results."
+        keywords="nohar, gwalpara, nohar gwalpara, nohar vikash, nohar vikash manch, gram nohar, madhepura bihar, live cricket score, sarkari result, sarkari jobs, latest govt jobs 2026, admit card, नौहर, ग्वालपाड़ा, मधेपुरा, नोहर विकास मंच"
       />
       <SectionTracker sectionId="home-hero">
         <Hero />

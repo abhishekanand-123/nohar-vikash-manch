@@ -4,6 +4,8 @@
 # Netlify Functions Proxy
 /api/cricket/*  /.netlify/functions/cricket/:splat  200!
 /api/cricket    /.netlify/functions/cricket         200!
+/api/jobs/*     /.netlify/functions/jobs/:splat     200!
+/api/jobs       /.netlify/functions/jobs            200!
 /api/contact    /.netlify/functions/contact         200
 
 # Netlify SPA: serve index.html for all routes so React Router works
