@@ -3,6 +3,8 @@
  * Fetches all dynamic blogs/festivals directly from Supabase on demand so new blogs are instantly available in sitemap.xml.
  */
 
+import { getBlogPath } from "../../src/lib/blogSlug.js";
+
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://wjxfvtjuridoqtgdbzef.supabase.co";
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqeGZ2dGp1cmlkb3F0Z2RiemVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NDA5MDQsImV4cCI6MjA4OTQxNjkwNH0.pjiv41tfIT5Ukr85xW1P5P6VLXENhB7iu0no9Flc0Cg";
 const DOMAIN = "https://noharvikashmanch.in";
@@ -79,7 +81,7 @@ export const handler = async () => {
       for (const blog of blogs) {
         const lastModDate = formatDate(blog.created_at);
         xml += `  <url>\n`;
-        xml += `    <loc>${DOMAIN}/festivals/${blog.id}</loc>\n`;
+        xml += `    <loc>${DOMAIN}${getBlogPath(blog, blogs)}</loc>\n`;
         xml += `    <lastmod>${lastModDate}</lastmod>\n`;
         xml += `    <changefreq>weekly</changefreq>\n`;
         xml += `    <priority>0.8</priority>\n`;

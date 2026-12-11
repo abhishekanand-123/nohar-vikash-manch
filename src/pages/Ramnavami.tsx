@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
 import SEO from "@/components/common/SEO";
 import RichContentView from "@/components/common/RichContentView";
+import { getBlogPath } from "@/lib/blogSlug";
 
 interface RamnavamiBlog {
   id: string;
@@ -127,7 +128,7 @@ export default function Ramnavami() {
                 </div>
                 {post?.id && (
                   <p className="mt-6">
-                    <Link to={`/festivals/${post.id}`} className="text-primary font-medium hover:underline text-sm">
+                    <Link to={getBlogPath(post)} className="text-primary font-medium hover:underline text-sm">
                       View full festival post →
                     </Link>
                   </p>

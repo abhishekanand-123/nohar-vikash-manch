@@ -6,6 +6,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { getBlogPath } from "../src/lib/blogSlug.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,7 +110,7 @@ export function buildSitemapXml(blogs = []) {
     for (const blog of blogs) {
       const lastModDate = formatDate(blog.updated_at || blog.created_at);
       xml += `  <url>\n`;
-      xml += `    <loc>${DOMAIN}/festivals/${blog.id}</loc>\n`;
+      xml += `    <loc>${DOMAIN}${getBlogPath(blog, blogs)}</loc>\n`;
       xml += `    <lastmod>${lastModDate}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;

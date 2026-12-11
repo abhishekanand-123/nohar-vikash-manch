@@ -158,7 +158,7 @@ describe("executeVoiceQuery with Supabase integration", () => {
     const res = await executeVoiceQuery("chhath puja");
     const blogHit = res.results.find((r) => r.kind === "blog");
     expect(blogHit).toBeDefined();
-    expect(blogHit?.url).toBe("/festivals/blog-chhath-1");
+    expect(blogHit?.url).toBe("/festivals/chhath-puja-mahaparv-nohar-ghat-2026");
   });
 
   it("routes complaint voice commands to /contact with category hint", async () => {

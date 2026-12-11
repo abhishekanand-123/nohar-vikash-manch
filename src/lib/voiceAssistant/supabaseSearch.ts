@@ -15,6 +15,7 @@ import {
 } from "./knowledgeBase";
 import { ParsedVoiceQuery, parseVoiceQuery, scoreMatch } from "./textMatcher";
 import { VoicePageTarget, VoiceQueryResponse, VoiceResultKind, VoiceSearchResult } from "./types";
+import { getBlogPath } from "@/lib/blogSlug";
 
 interface SupabaseSnapshot {
   fetchedAt: number;
@@ -276,6 +277,8 @@ function buildSupabaseItems(
     }
   };
 
+  const blogPathById = new Map(snapshot.blogs.map((b) => [b.id, getBlogPath(b, snapshot.blogs)]));
+
   // 1. Blogs / Village News & Community Posts
   snapshot.blogs.forEach((b, index) => {
     const plain = stripHtml(b.content);
@@ -293,7 +296,7 @@ function buildSupabaseItems(
       title: b.title,
       subtitle: [b.category || "सामुदायिक पोस्ट", b.festival_date || new Date(b.created_at).toLocaleDateString("en-IN")].filter(Boolean).join(" • "),
       snippet: plain.slice(0, 120),
-      url: `/festivals/${b.id}`,
+      url: blogPathById.get(b.id) || getBlogPath(b, snapshot.blogs),
       image: b.image,
       badge: "पोस्ट / समाचार",
       score,
@@ -429,7 +432,7 @@ function buildSupabaseItems(
       v.placement === "ramnavami"
         ? "/ramnavami"
         : v.blog_id
-        ? `/festivals/${v.blog_id}`
+        ? blogPathById.get(v.blog_id) || `/festivals/${v.blog_id}`
         : "/videos";
     pushIfMatched({
       id: `video-${v.id}`,

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { CalendarDays, MapPin, Tag } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { CalendarDays, MapPin, Tag, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import HoverImagePreview from "@/components/common/HoverImagePreview";
 import VideoEmbed from "@/components/common/VideoEmbed";
 import { Tables } from "@/integrations/supabase/types";
 import SEO from "@/components/common/SEO";
 import RichContentView, { stripHtmlToPlainText } from "@/components/common/RichContentView";
+import { findBlogBySlugOrId, getBlogPath, getBlogSlug, isUuid } from "@/lib/blogSlug";
 
 interface BlogDetails {
   id: string;
@@ -25,33 +26,122 @@ interface BlogDetails {
   created_at: string;
 }
 
+interface RelatedBlogMeta {
+  id: string;
+  title: string;
+  category: string | null;
+  image: string | null;
+  tags: string[] | null;
+  festival_date: string | null;
+  created_at: string;
+}
+
 type VideoRow = Tables<"videos">;
+
+function getRelatedBlogs(current: BlogDetails | null, allBlogs: RelatedBlogMeta[]): RelatedBlogMeta[] {
+  if (!current || allBlogs.length === 0) return [];
+  const currentTags = new Set((current.tags || []).map((t) => t.toLowerCase()));
+  const currentWords = new Set(
+    current.title
+      .toLowerCase()
+      .split(/[\s:,.-]+/)
+      .filter((w) => w.length > 2)
+  );
+
+  return allBlogs
+    .filter((b) => b.id !== current.id)
+    .map((b) => {
+      let score = 0;
+      if (current.category && b.category && b.category.toLowerCase() === current.category.toLowerCase()) {
+        score += 5;
+      }
+      for (const tag of b.tags || []) {
+        if (currentTags.has(tag.toLowerCase())) score += 3;
+      }
+      for (const word of b.title.toLowerCase().split(/[\s:,.-]+/)) {
+        if (word.length > 2 && currentWords.has(word)) score += 2;
+      }
+      return { item: b, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((entry) => entry.item);
+}
 
 export default function FestivalDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [post, setPost] = useState<BlogDetails | null>(null);
+  const [allBlogMeta, setAllBlogMeta] = useState<RelatedBlogMeta[]>([]);
+  const [canonicalPath, setCanonicalPath] = useState<string>("/festivals");
   const [videos, setVideos] = useState<VideoRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
+    window.scrollTo({ top: 0 });
     async function load() {
       if (!id) return;
       try {
         setLoading(true);
-        const { data, error } = await supabase.from("blogs").select("*").eq("id", id).maybeSingle();
-        if (error) console.error("Error loading blog details:", error);
-        if (isMounted) {
-          setPost((data as BlogDetails | null) ?? null);
+        const rawParam = decodeURIComponent(id).trim();
+        let resolvedPost: BlogDetails | null = null;
+        let nextCanonicalPath = `/festivals/${rawParam}`;
+
+        // Lightweight index lookup lets us resolve clean title slugs, disambiguate duplicates,
+        // and surface related blog posts without extra schema columns or breaking old UUID links.
+        const { data: blogIndex, error: indexError } = await supabase
+          .from("blogs")
+          .select("id, title, category, image, tags, festival_date, created_at")
+          .order("created_at", { ascending: false });
+
+        if (!indexError && Array.isArray(blogIndex) && blogIndex.length > 0) {
+          if (isMounted) setAllBlogMeta(blogIndex as RelatedBlogMeta[]);
+          const matchedMeta = findBlogBySlugOrId(blogIndex, rawParam);
+          if (matchedMeta) {
+            const targetSlug = getBlogSlug(matchedMeta, blogIndex);
+            nextCanonicalPath = `/festivals/${targetSlug}`;
+            if (isUuid(rawParam) || rawParam !== targetSlug) {
+              navigate(nextCanonicalPath, { replace: true });
+            }
+            const { data: fullRow, error: rowError } = await supabase
+              .from("blogs")
+              .select("*")
+              .eq("id", matchedMeta.id)
+              .maybeSingle();
+            if (rowError) console.error("Error loading blog details:", rowError);
+            resolvedPost = (fullRow as BlogDetails | null) ?? null;
+          }
         }
-        const { data: vids } = await supabase
-          .from("videos")
-          .select("*")
-          .eq("blog_id", id)
-          .eq("placement", "blog")
-          .order("sort_order", { ascending: true });
+
+        // Fallback direct UUID lookup in case index query fails or misses an entry
+        if (!resolvedPost && isUuid(rawParam)) {
+          const { data, error } = await supabase.from("blogs").select("*").eq("id", rawParam).maybeSingle();
+          if (error) console.error("Error loading blog details:", error);
+          resolvedPost = (data as BlogDetails | null) ?? null;
+          if (resolvedPost) {
+            nextCanonicalPath = getBlogPath(resolvedPost);
+            navigate(nextCanonicalPath, { replace: true });
+          }
+        }
+
         if (isMounted) {
-          setVideos((vids as VideoRow[]) ?? []);
+          setPost(resolvedPost);
+          setCanonicalPath(resolvedPost ? nextCanonicalPath : "/festivals");
+        }
+
+        if (resolvedPost?.id) {
+          const { data: vids } = await supabase
+            .from("videos")
+            .select("*")
+            .eq("blog_id", resolvedPost.id)
+            .eq("placement", "blog")
+            .order("sort_order", { ascending: true });
+          if (isMounted) {
+            setVideos((vids as VideoRow[]) ?? []);
+          }
+        } else if (isMounted) {
+          setVideos([]);
         }
       } catch (err) {
         console.error("Critical error in load blog:", err);
@@ -65,7 +155,9 @@ export default function FestivalDetails() {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [id, navigate]);
+
+  const relatedBlogs = useMemo(() => getRelatedBlogs(post, allBlogMeta), [post, allBlogMeta]);
 
   const allImages = useMemo(() => {
     if (!post) return [];
@@ -152,7 +244,7 @@ export default function FestivalDetails() {
         publishedTime={post.created_at}
         section={post.category || "Festivals"}
         tags={post.tags || []}
-        canonical={`https://noharvikashmanch.in/festivals/${post.id}`}
+        canonical={`https://noharvikashmanch.in${canonicalPath}`}
       />
       <div className="mb-6">
         <Link to="/festivals" className="text-sm text-primary hover:underline">← Back to festival posts</Link>
@@ -249,6 +341,54 @@ export default function FestivalDetails() {
               ))}
             </div>
           </div>
+        )}
+
+        {relatedBlogs.length > 0 && (
+          <section className="mt-12 pt-8 border-t border-border" aria-label="Related blog posts">
+            <div className="flex items-center justify-between gap-2 mb-5">
+              <h2 className="font-display text-xl md:text-2xl font-bold text-foreground">
+                संबंधित ब्लॉग पोस्ट (Related Posts)
+              </h2>
+              <Link to="/festivals" className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
+                सभी पोस्ट <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {relatedBlogs.map((rel) => {
+                const relPath = getBlogPath(rel, allBlogMeta);
+                return (
+                  <Link
+                    key={rel.id}
+                    to={relPath}
+                    className="bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/40 hover:shadow-md transition-all flex flex-col group"
+                  >
+                    {rel.image && (
+                      <div className="aspect-video bg-muted/50 overflow-hidden">
+                        <img
+                          src={rel.image}
+                          alt={rel.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                    )}
+                    <div className="p-4 flex-1 flex flex-col">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                        {rel.category || "Festival"}
+                      </span>
+                      <h3 className="font-display font-semibold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-2 mt-1 flex-1">
+                        {rel.title}
+                      </h3>
+                      <span className="mt-3 text-xs font-medium text-primary inline-flex items-center gap-1">
+                        पूरी पोस्ट पढ़ें <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         )}
       </article>
     </div>

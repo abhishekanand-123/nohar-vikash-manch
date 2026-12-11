@@ -28,6 +28,7 @@ import {
   STATIC_SITEMAP_PAGES,
   SITE_DOMAIN,
 } from "@/lib/sitemap-generator";
+import { createBlogSlug, getBlogPath } from "@/lib/blogSlug";
 import RichTextEditor from "@/components/common/RichTextEditor";
 import RichContentView, { stripHtmlToPlainText } from "@/components/common/RichContentView";
 
@@ -534,12 +535,14 @@ export default function ManageBlogs() {
                   Dynamically Indexed Festival Posts ({blogs.length})
                 </h4>
                 <div className="border border-border rounded-xl overflow-hidden divide-y divide-border max-h-56 overflow-y-auto text-xs bg-background">
-                  {blogs.map((b) => (
+                  {blogs.map((b) => {
+                    const postPath = getBlogPath(b, blogs);
+                    return (
                     <div key={b.id} className="p-2.5 flex items-center justify-between gap-3 hover:bg-muted/50 transition-colors">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-foreground truncate">{b.title}</p>
                         <p className="text-[11px] text-muted-foreground font-mono truncate">
-                          {SITE_DOMAIN}/festivals/{b.id}
+                          {SITE_DOMAIN}{postPath}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
@@ -547,7 +550,7 @@ export default function ManageBlogs() {
                           {new Date(b.created_at).toISOString().split("T")[0]}
                         </span>
                         <a
-                          href={`/festivals/${b.id}`}
+                          href={postPath}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-1 hover:text-primary rounded"
@@ -557,7 +560,8 @@ export default function ManageBlogs() {
                         </a>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                   {blogs.length === 0 && (
                     <div className="p-4 text-center text-muted-foreground">
                       No blog posts yet. Create a blog post above to see it in the sitemap.
@@ -602,6 +606,15 @@ export default function ManageBlogs() {
                 placeholder="e.g. नोहर गाँव की दीपावली 2026 (Diwali 2026)"
                 className="w-full px-4 py-2.5 rounded-xl bg-background border border-input text-foreground text-sm focus:ring-2 focus:ring-primary"
               />
+              {form.title.trim() && (
+                <p className="mt-1.5 text-[11px] text-muted-foreground font-mono flex items-center gap-1.5 flex-wrap">
+                  <Globe className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>Post URL:</span>
+                  <span className="text-primary font-medium break-all">
+                    {SITE_DOMAIN}/festivals/{createBlogSlug(form.title, editing?.id)}
+                  </span>
+                </p>
+              )}
             </div>
 
             <div>
@@ -940,6 +953,16 @@ export default function ManageBlogs() {
                 </div>
 
                 <h3 className="font-semibold text-foreground text-base">{b.title}</h3>
+                <a
+                  href={getBlogPath(b, blogs)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-mono mt-0.5 max-w-full truncate"
+                  title="Open title-based blog post page"
+                >
+                  <span className="truncate">{getBlogPath(b, blogs)}</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                </a>
                 <div className="text-sm text-muted-foreground mt-1 line-clamp-2">
                   <RichContentView content={b.content} compact />
                   {!b.content?.trim() && <p>कोई विवरण उपलब्ध नहीं</p>}

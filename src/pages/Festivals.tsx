@@ -8,6 +8,7 @@ import { Tables } from "@/integrations/supabase/types";
 import HoverImagePreview from "@/components/common/HoverImagePreview";
 import SEO from "@/components/common/SEO";
 import RichContentView, { stripHtmlToPlainText } from "@/components/common/RichContentView";
+import { getBlogPath } from "@/lib/blogSlug";
 
 interface Blog {
   id: string;
@@ -219,7 +220,7 @@ export default function Festivals() {
                       >
                         {post.image && (
                           <Link
-                            to={`/festivals/${post.id}`}
+                            to={getBlogPath(post, festivals)}
                             className="block relative w-full aspect-video overflow-hidden bg-slate-100 dark:bg-slate-900/60 border-b border-border flex items-center justify-center p-1 sm:p-1.5"
                           >
                             {/* Foreground image: smooth zoom on hover & mobile touch/active */}
@@ -273,7 +274,7 @@ export default function Festivals() {
                                     day: "numeric",
                                   })}
                               </span>
-                              <Link to={`/festivals/${post.id}`} className="text-primary font-semibold hover:underline">
+                              <Link to={getBlogPath(post, festivals)} className="text-primary font-semibold hover:underline">
                                 Read Details →
                               </Link>
                             </div>

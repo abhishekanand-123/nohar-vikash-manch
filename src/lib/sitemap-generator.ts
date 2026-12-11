@@ -1,3 +1,5 @@
+import { getBlogPath } from "@/lib/blogSlug";
+
 export const SITE_DOMAIN = "https://noharvikashmanch.in";
 
 export const STATIC_SITEMAP_PAGES = [
@@ -55,7 +57,7 @@ export function generateSitemapXmlString(blogs: SitemapBlogItem[] = []): string 
     for (const blog of blogs) {
       const lastModDate = formatDate(blog.created_at);
       xml += `  <url>\n`;
-      xml += `    <loc>${SITE_DOMAIN}/festivals/${blog.id}</loc>\n`;
+      xml += `    <loc>${SITE_DOMAIN}${getBlogPath(blog, blogs)}</loc>\n`;
       xml += `    <lastmod>${lastModDate}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;

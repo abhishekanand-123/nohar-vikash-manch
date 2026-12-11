@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Calendar, Filter, ArrowRight, Sparkles } from "lucide-react";
 import { stripHtmlToPlainText } from "@/components/common/RichContentView";
+import { getBlogPath } from "@/lib/blogSlug";
 
 interface Blog {
   id: string;
@@ -157,7 +158,7 @@ export default function FestivalHighlights() {
                 >
                   {f.image && (
                     <Link
-                      to={`/festivals/${f.id}`}
+                      to={getBlogPath(f, festivals)}
                       className="block relative w-full aspect-video overflow-hidden bg-slate-100 dark:bg-slate-900/60 border-b border-border flex items-center justify-center p-1 sm:p-1.5"
                     >
                       {/* Image with smooth zoom on hover & mobile touch/active */}
@@ -183,7 +184,7 @@ export default function FestivalHighlights() {
                     </div>
 
                     <h3 className="font-display font-semibold text-lg sm:text-xl text-foreground group-hover:text-primary transition-colors line-clamp-2 break-words mb-2 w-full">
-                      <Link to={`/festivals/${f.id}`} className="hover:underline">
+                      <Link to={getBlogPath(f, festivals)} className="hover:underline">
                         {f.title}
                       </Link>
                     </h3>
@@ -215,7 +216,7 @@ export default function FestivalHighlights() {
                           })}
                       </span>
                       <Link
-                        to={`/festivals/${f.id}`}
+                        to={getBlogPath(f, festivals)}
                         className="text-primary font-semibold hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap pl-1"
                       >
                         Read Details →

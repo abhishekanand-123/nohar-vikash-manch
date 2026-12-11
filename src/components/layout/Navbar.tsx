@@ -10,7 +10,7 @@ const navLinks = [
   { to: "/about", label: "हमारे बारे में" },
   { to: "/gram-udyog", label: "ग्राम उद्योग" },
   { to: "/lekha-jokha", label: "लेखा-जोखा" },
-  { to: "/festivals", label: "त्योहार" },
+  { to: "/festivals", label: "Blog" },
   { to: "/ramnavami", label: "रामनवमी" },
   { to: "/sports", label: "खेल क्लब" },
   { to: "/cricket", label: "क्रिकेट स्कोर" },
@@ -40,7 +40,10 @@ export default function Navbar() {
               key={link.to}
               to={link.to}
               className={`px-2 xl:px-3 py-1.5 xl:py-2 rounded-lg text-xs xl:text-sm font-medium transition-colors whitespace-nowrap ${
-                location.pathname === link.to
+                location.pathname === link.to ||
+                (link.to === "/festivals" &&
+                  (location.pathname.startsWith("/festivals/") ||
+                    location.pathname.startsWith("/blog")))
                   ? "bg-primary text-primary-foreground"
                   : "text-foreground hover:bg-secondary"
               }`}
@@ -123,7 +126,10 @@ export default function Navbar() {
                   to={link.to}
                   onClick={() => setOpen(false)}
                   className={`px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium transition-colors flex items-center ${
-                    location.pathname === link.to
+                    location.pathname === link.to ||
+                    (link.to === "/festivals" &&
+                      (location.pathname.startsWith("/festivals/") ||
+                        location.pathname.startsWith("/blog")))
                       ? "bg-primary text-primary-foreground"
                       : "text-foreground hover:bg-secondary"
                   }`}
